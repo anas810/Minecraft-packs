@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="theme-color" content="#7EC8F2"/>
+<title>VoxelVault Modpack | Java Edition Mod Pack Download</title>
+<meta name="description" content="A Java Edition modpack with performance, adventure, tech and magic mods. Browse the mod list and download."/>
+<meta property="og:title" content="VoxelVault Modpack | Java Edition Mod Pack"/>
+<meta property="og:description" content="Performance, adventure, tech and magic mods in one download."/>
+<meta property="og:type" content="website"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"/>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&amp;family=VT323&amp;display=swap" rel="stylesheet"/>
+<link id="vv-favicon" rel="icon" type="image/png" href="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="/>
+<style>
+*{ box-sizing:border-box; }
+html,body{ margin:0; padding:0; }
+body.vv{
+  --shade:rgba(255,238,196,.38); --ptext:#2B1B0A; --pborder:#2B1B0A;
+  min-height:100vh; font-family:'VT323','Courier New',monospace; font-size:1.35rem; line-height:1.35; color:#fff; background:#7EC8F2; overflow-x:hidden; -webkit-font-smoothing:none;
+}
+body.vv[data-theme="night"]{ --shade:rgba(8,10,45,.5); --ptext:#F5E9D0; --pborder:#05071A; }
+h1,h2,h3{ font-family:'Pixelify Sans','Courier New',monospace; margin:0; line-height:1.05; }
+.wrap{ width:min(1100px, 100% - 28px); margin-inline:auto; position:relative; z-index:2; }
+.px{ image-rendering:pixelated; }
+
+/* XP bar (top) */
+#xp{ position:fixed; top:0; left:0; right:0; height:10px; background:#1a1a1a; border-bottom:2px solid #000; z-index:80; }
+#xpfill{ display:block; height:100%; width:0; background:repeating-linear-gradient(90deg,#7DFF2F 0 8px,#5FD81C 8px 10px); box-shadow:inset 0 3px 0 rgba(255,255,255,.4); }
+#lvl{ position:fixed; top:12px; left:50%; transform:translateX(-50%); z-index:80; font:700 1.4rem 'Pixelify Sans',monospace; color:#7DFF2F; text-shadow:-2px 0 #000,2px 0 #000,0 -2px #000,0 2px #000; }
+
+/* Sky + ground */
+#sky{ position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; }
+.layer{ position:absolute; inset:0; transition:opacity 1s; }
+.day{ background:linear-gradient(#5CB6F0,#BFE8FF 70%,#E8F8FF); }
+.night{ background:linear-gradient(#050818,#1A1250 70%,#3A2574); opacity:0; }
+body[data-theme="night"] .night{ opacity:1; }
+.orb{ position:absolute; top:9%; right:12%; width:72px; height:72px; background:#FFE45C; box-shadow:0 0 0 8px rgba(255,228,92,.35),0 0 80px 30px rgba(255,228,92,.45); transition:all 1s; }
+body[data-theme="night"] .orb{ background:#E9EEFF; box-shadow:0 0 0 8px rgba(233,238,255,.18),0 0 70px 20px rgba(150,170,255,.35); }
+#stars{ position:absolute; inset:0; opacity:0; transition:opacity 1s; }
+body[data-theme="night"] #stars{ opacity:1; }
+#stars i{ position:absolute; width:3px; height:3px; background:#fff; animation:tw 3s infinite; }
+@keyframes tw{ 50%{ opacity:.2; } }
+.cloud{ position:absolute; left:-200px; width:90px; height:26px; background:#fff; box-shadow:26px -18px 0 #fff,56px -18px 0 #fff,82px 0 0 #fff,-26px 0 0 #fff; animation:drift linear infinite; transition:filter 1s; }
+body[data-theme="night"] .cloud{ filter:brightness(.35); }
+@keyframes drift{ to{ transform:translateX(calc(100vw + 400px)); } }
+.ground{ position:absolute; left:0; right:0; bottom:0; height:13vh; min-height:70px; image-rendering:pixelated; transition:filter 1s;
+  background:var(--t-grass) 0 0/48px 48px repeat-x, var(--t-dirt) 0 0/48px 48px repeat; }
+body[data-theme="night"] .ground{ filter:brightness(.4); }
+
+/* Header */
+.top{ display:flex; align-items:center; justify-content:space-between; padding:26px 0 10px; gap:10px; }
+.logo{ display:flex; align-items:center; gap:10px; font:700 1.5rem 'Pixelify Sans',monospace; text-shadow:3px 3px 0 #3F3F3F; }
+.logo canvas{ width:34px; height:34px; border:3px solid #000; }
+.tools{ display:flex; gap:8px; }
+
+/* MC buttons */
+.mcb{ display:inline-block; text-decoration:none; text-align:center; cursor:pointer; font:700 1.15rem 'Pixelify Sans',monospace; color:#E0E0E0; text-shadow:2px 2px 0 #3F3F3F;
+  background:#6F6F6F; border:3px solid #000; padding:10px 18px; box-shadow:inset 3px 3px 0 #B0B0B0, inset -3px -3px 0 #3E3E3E; }
+.mcb:hover{ background:#7C85C9; color:#FFFFA0; }
+.mcb:active{ box-shadow:inset 3px 3px 0 #3E3E3E, inset -3px -3px 0 #B0B0B0; }
+.mcb.go{ font-size:1.55rem; padding:16px 30px; background:#4F9B3A; box-shadow:inset 4px 4px 0 #8FE06E, inset -4px -4px 0 #25591A; }
+.mcb.go:hover{ background:#5DB945; color:#FFFFA0; }
+.mcb.go:active{ box-shadow:inset 4px 4px 0 #25591A, inset -4px -4px 0 #8FE06E; }
+.chip.on{ background:#4F9B3A; color:#FFFFA0; box-shadow:inset 3px 3px 0 #8FE06E, inset -3px -3px 0 #25591A; }
+.mcb:focus-visible,.slot:focus-visible,summary:focus-visible{ outline:4px solid #FFFF55; outline-offset:2px; }
+.pulse{ animation:pb 1.8s ease-in-out infinite; } @keyframes pb{ 50%{ transform:scale(1.04); } }
+
+/* Hero / title screen */
+.hero{ display:grid; grid-template-columns:1.1fr .9fr; gap:24px; align-items:center; padding:14px 0 30px; }
+.logowrap{ position:relative; display:inline-block; max-width:100%; margin-bottom:34px; }
+.logo-t{ font:700 clamp(2.6rem,10.5vw,6.2rem) 'Pixelify Sans',monospace; text-transform:uppercase; letter-spacing:.03em; color:#C4C4C4; -webkit-text-stroke:3px #1b1b1b; paint-order:stroke fill;
+  text-shadow:0 3px 0 #8a8a8a,0 6px 0 #5c5c5c,0 9px 0 #3a3a3a,0 12px 0 #1b1b1b,0 16px 14px rgba(0,0,0,.45); margin:0; }
+.edition{ font:700 1.15rem 'Pixelify Sans',monospace; letter-spacing:.22em; text-shadow:2px 2px 0 #3F3F3F; margin:14px 0 0 6px; }
+.splash{ position:absolute; right:-6px; bottom:-30px; z-index:3; color:#FFFF55; font:700 1.35rem 'Pixelify Sans',monospace; text-shadow:3px 3px 0 #3F3F00; white-space:nowrap; transform:rotate(-12deg); animation:spl 1s ease-in-out infinite alternate; cursor:pointer; user-select:none; }
+@keyframes spl{ from{ transform:rotate(-12deg) scale(.94); } to{ transform:rotate(-12deg) scale(1.06); } }
+.lede,.sub,.fine{ background:rgba(0,0,0,.55); color:#fff; text-shadow:2px 2px 0 #000; padding:8px 12px; border-left:5px solid #FFFF55; }
+.lede{ font-size:1.5rem; max-width:27em; margin:6px 0 18px; }
+.chips{ display:flex; flex-wrap:wrap; gap:10px; margin-bottom:20px; }
+.fine{ font-size:1.05rem; line-height:1.3; max-width:36em; margin:16px 0 0; border-left-color:#8FE06E; }
+
+/* Cube */
+.stage{ display:grid; place-items:center; min-height:330px; position:relative; touch-action:pan-y; }
+.scene{ --s:190px; width:var(--s); height:var(--s); perspective:900px; cursor:grab; }
+.cube{ position:relative; width:100%; height:100%; transform-style:preserve-3d; transition:opacity .2s; }
+.face{ position:absolute; inset:0; background-size:100% 100%; image-rendering:pixelated; backface-visibility:hidden; }
+.f1{ transform:translateZ(calc(var(--s)/2)); } .f2{ transform:rotateY(90deg) translateZ(calc(var(--s)/2)); }
+.f3b{ transform:rotateY(180deg) translateZ(calc(var(--s)/2)); } .f4{ transform:rotateY(-90deg) translateZ(calc(var(--s)/2)); }
+.f5{ transform:rotateX(90deg) translateZ(calc(var(--s)/2)); } .f6{ transform:rotateX(-90deg) translateZ(calc(var(--s)/2)); }
+.shadow{ position:absolute; bottom:34px; width:200px; height:26px; background:rgba(0,0,0,.3); border-radius:50%; filter:blur(6px); }
+.tipbox{ position:absolute; bottom:0; background:rgba(16,0,16,.94); border:3px solid #2D0A63; padding:3px 10px; font-size:1.1rem; }
+.float{ position:absolute; animation:bob 3s ease-in-out infinite; filter:drop-shadow(3px 3px 0 rgba(0,0,0,.3)); width:48px; height:48px; }
+.fl1{ top:6%; left:6%; } .fl2{ top:16%; right:4%; animation-delay:.8s; } .fl3{ bottom:24%; left:2%; animation-delay:1.6s; }
+@keyframes bob{ 50%{ transform:translateY(-14px) rotate(8deg); } }
+.pt{ position:fixed; left:0; top:0; width:9px; height:9px; z-index:85; pointer-events:none; }
+
+/* F3 debug screen */
+.f3{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:46px; font-size:1.3rem; line-height:1.25; }
+.f3 div{ background:rgba(0,0,0,.55); padding:8px 12px; text-shadow:2px 2px 0 #3F3F3F; }
+.f3 div:last-child{ text-align:right; }
+.f3 span{ display:block; } .f3 em{ font-style:normal; color:#FFFF55; } .f3 u{ text-decoration:none; color:#55FF55; }
+
+/* Sections */
+.sec{ margin-bottom:54px; }
+.sec h2,.cta h2{ font-size:clamp(2rem,6vw,3.2rem); color:#fff; text-shadow:4px 4px 0 #3F3F3F; margin-bottom:10px; }
+.sub{ font-size:1.35rem; margin:0 0 20px; display:inline-block; }
+.reveal{ opacity:0; transform:translateY(24px); transition:opacity .6s, transform .6s; } .reveal.in{ opacity:1; transform:none; }
+
+/* Panels with textures */
+.panel{ background:linear-gradient(var(--shade),var(--shade)), var(--t-planks); background-size:auto, 64px 64px; image-rendering:pixelated; }
+.panel > *{ image-rendering:auto; }
+
+/* Steps = signs */
+.steps{ display:grid; grid-template-columns:repeat(3,1fr); gap:20px 18px; padding-bottom:26px; }
+.step{ position:relative; border:4px solid var(--pborder); box-shadow:inset 3px 3px 0 rgba(255,255,255,.25), inset -3px -3px 0 rgba(0,0,0,.3); padding:20px 18px 16px; color:var(--ptext); transition:transform .15s; }
+.step::after{ content:''; position:absolute; left:50%; bottom:-30px; width:16px; height:26px; transform:translateX(-50%); background:#6E4F2A; border:3px solid #2B1B0A; border-top:0; }
+.step:hover{ transform:translateY(-5px) rotate(-.6deg); }
+.num{ display:grid; place-items:center; width:40px; height:40px; background:#8B8B8B; box-shadow:inset 3px 3px 0 #373737, inset -3px -3px 0 #fff; font:700 1.4rem 'Pixelify Sans',monospace; color:#FFFF55; text-shadow:2px 2px 0 #3F3F00; margin-bottom:8px; }
+.step h3{ font-size:1.4rem; margin-bottom:4px; } .step p{ margin:0; }
+
+/* FAQ = chests */
+details{ border:4px solid var(--pborder); box-shadow:inset 3px 3px 0 rgba(255,255,255,.25), inset -3px -3px 0 rgba(0,0,0,.3); margin-bottom:12px; color:var(--ptext); }
+summary{ cursor:pointer; padding:12px 16px; font:700 1.15rem 'Pixelify Sans',monospace; list-style:none; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+summary::-webkit-details-marker{ display:none; }
+summary::after{ content:'+'; display:grid; place-items:center; width:26px; height:26px; background:#8B8B8B; box-shadow:inset 2px 2px 0 #373737, inset -2px -2px 0 #fff; color:#FFFF55; flex:none; }
+details[open] summary::after{ content:'-'; }
+details p{ margin:0; padding:0 16px 14px; }
+
+/* CTA + footer */
+.cta{ text-align:center; border:4px solid #000; box-shadow:inset 4px 4px 0 rgba(255,255,255,.2), inset -4px -4px 0 rgba(0,0,0,.4), 8px 8px 0 rgba(0,0,0,.35); padding:30px 16px; margin-bottom:40px;
+  background:linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,.6)), var(--t-dirt); background-size:auto,64px 64px; image-rendering:pixelated; }
+.cta > *{ image-rendering:auto; } .cta .fine{ margin-inline:auto; text-align:left; display:block; }
+.hearts{ display:flex; justify-content:center; gap:3px; margin-bottom:12px; }
+.hearts canvas{ width:26px; height:26px; image-rendering:pixelated; cursor:pointer; }
+footer{ padding:0 0 120px; font-size:1.1rem; line-height:1.3; }
+footer p{ margin:0; padding:12px 14px; border:3px solid #000; background:linear-gradient(rgba(0,0,0,.65),rgba(0,0,0,.65)), var(--t-dirt); background-size:auto,64px 64px; text-shadow:2px 2px 0 #000; }
+footer a{ color:#FFFF55; }
+
+/* Sticky hotbar-style bar */
+#bar{ position:fixed; left:0; right:0; bottom:0; z-index:70; display:flex; justify-content:space-between; align-items:center; gap:10px; padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.35)), var(--t-planks); background-size:auto,64px 64px; image-rendering:pixelated; border-top:4px solid #2B1B0A; transform:translateY(110%); transition:transform .35s; }
+#bar > *{ image-rendering:auto; } #bar.show{ transform:none; }
+#bar b{ font:700 1.1rem 'Pixelify Sans',monospace; text-shadow:2px 2px 0 #000; } .bh{ display:flex; align-items:center; gap:10px; }
+#barHearts{ display:flex; gap:2px; } #barHearts canvas{ width:18px; height:18px; image-rendering:pixelated; }
+#bar .mcb{ font-size:1.1rem; padding:9px 16px; }
+
+/* Advancement toast */
+#toast{ position:fixed; top:-110px; left:50%; transform:translateX(-50%); z-index:95; display:flex; gap:12px; align-items:center; min-width:260px; max-width:92vw; padding:10px 18px 10px 10px;
+  background:#1d1d1d; border:3px solid #fff; box-shadow:0 0 0 3px #000, 6px 6px 0 rgba(0,0,0,.4); transition:top .45s cubic-bezier(.3,1.4,.5,1); }
+#toast.show{ top:28px; }
+#toast .ico{ width:46px; height:46px; background:#8B8B8B; box-shadow:inset 3px 3px 0 #373737, inset -3px -3px 0 #fff; display:grid; place-items:center; flex:none; }
+#toast .ico canvas{ width:30px; height:30px; image-rendering:pixelated; }
+#toast b{ display:block; font:700 1.05rem 'Pixelify Sans',monospace; color:#FFFF55; } #toast.ch b{ color:#C06BFF; }
+#toast span{ font-size:1.25rem; }
+
+@media (max-width:820px){
+  .hero{ grid-template-columns:1fr; } .stage{ min-height:290px; order:-1; } .scene{ --s:150px; }
+  .f3{ grid-template-columns:1fr; } .f3 div:last-child{ text-align:left; }
+  .inv{ grid-template-columns:1fr; } .steps{ grid-template-columns:1fr; gap:20px 0; padding-bottom:30px; }
+  .mcb.go{ width:100%; } .orb{ width:46px; height:46px; } .splash{ right:0; bottom:-34px; font-size:1.15rem; }
+  #barHearts{ display:none; } #bar .mcb{ width:auto; }
+  #lvl{ display:none; } .top{ padding-top:22px; } .logo{ font-size:1.15rem; gap:8px; } .logo canvas{ width:28px; height:28px; }
+  .tools .mcb{ font-size:.95rem; padding:7px 10px; } .tools{ gap:6px; }
+}
+@media (prefers-reduced-motion:reduce){ *{ animation:none !important; transition:none !important; } .reveal{ opacity:1; transform:none; } }
+</style>
+</head>
+<body class="vv" data-theme="day">
+<div id="xp"><b id="xpfill"></b></div><div id="lvl">0</div>
+<div id="sky">
+  <div class="layer day"></div><div class="layer night"></div>
+  <div id="stars"></div><div class="orb"></div>
+  <div class="cloud" style="top:14%;animation-duration:70s;"></div>
+  <div class="cloud" style="top:30%;animation-duration:95s;animation-delay:-40s;transform:scale(.8);"></div>
+  <div class="cloud" style="top:52%;animation-duration:120s;animation-delay:-80s;transform:scale(1.2);"></div>
+  <div class="ground"></div>
+</div>
+
+<div class="wrap">
+  <div class="top">
+    <div class="logo"><canvas id="logoCv" width="16" height="16"></canvas><span id="nameTxt">VoxelVault</span></div>
+    <div class="tools">
+      <button class="mcb" id="snd" type="button">Sound: On</button>
+      <button class="mcb" id="tgl" type="button">Night</button>
+    </div>
+  </div>
+
+  <section class="hero">
+    <div>
+      <div class="logowrap">
+        <h1 class="logo-t" id="logoTitle">VoxelVault</h1>
+        <div class="edition" id="edition">JAVA EDITION MODPACK</div>
+        <div class="splash" id="splash" title="Click me">Also try Create!</div>
+      </div>
+      <p class="lede" id="tagline">Level up your world.</p>
+      <div class="chips" id="chips" role="radiogroup" aria-label="Choose version"></div>
+      <a class="mcb go pulse" id="dl1" href="#" rel="nofollow sponsored">Download</a>
+      <p class="fine">The download is unlocked by completing a short sponsored step from one of our partners (for example a survey, sign-up or app install). Read each offer before you continue. We may earn a commission.</p>
+    </div>
+    <div class="stage" id="stage">
+      <canvas class="float fl1 px" id="fl1" width="12" height="12"></canvas>
+      <canvas class="float fl2 px" id="fl2" width="12" height="12"></canvas>
+      <canvas class="float fl3 px" id="fl3" width="12" height="12"></canvas>
+      <div class="shadow"></div>
+      <div class="scene" id="scene"><div class="cube" id="cube">
+        <div class="face f1"></div><div class="face f2"></div><div class="face f3b"></div><div class="face f4"></div><div class="face f5"></div><div class="face f6"></div>
+      </div></div>
+      <div class="tipbox">Drag to spin. Click to break!</div>
+    </div>
+  </section>
+
+  <section class="f3 reveal" aria-label="Pack details">
+    <div id="f3l"></div><div id="f3r"></div>
+  </section>
+
+
+  <section class="sec reveal">
+    <h2>Install in 3 steps</h2>
+    <p class="sub">No coding. No headaches.</p>
+    <div class="steps">
+      <div class="step panel"><div class="num">1</div><h3>Get the loader</h3><p id="s1">Install the mod loader, then run the game once.</p></div>
+      <div class="step panel"><div class="num">2</div><h3>Drop in the pack</h3><p>Unzip the download and put the files in your game folder, or import it in your launcher.</p></div>
+      <div class="step panel"><div class="num">3</div><h3>Play</h3><p>Pick the profile, press Play, and load into your new world.</p></div>
+    </div>
+  </section>
+
+  <section class="sec reveal">
+    <h2>Chests of answers</h2>
+    <details class="panel"><summary>Which Minecraft edition is this for?</summary><p id="faqEd">Java Edition only.</p></details>
+    <details class="panel"><summary>Why do I need to finish a step to download?</summary><p>The download is unlocked by a short sponsored step from our partners. That is how this pack stays free for players. Read the offer details before you start.</p></details>
+    <details class="panel"><summary>Will it run on my PC?</summary><p>Performance mods are included to help, but a modpack always needs more memory than vanilla. Give the game at least 4 GB of RAM in your launcher.</p></details>
+    <details class="panel"><summary>Is this made by Mojang?</summary><p>No. This is a fan-made pack. Every mod belongs to its own authors.</p></details>
+  </section>
+
+  <section class="cta reveal" id="cta">
+    <div class="hearts" id="hearts" aria-hidden="true"></div>
+    <h2>Ready to play?</h2>
+    <p class="sub" id="ctaSub">Choose your version and grab the pack.</p><br/>
+    <a class="mcb go" id="dl2" href="#" rel="nofollow sponsored">Download</a>
+    <p class="fine">Unlocking requires completing a short sponsored step. Offers vary.</p>
+  </section>
+
+  <footer>
+    <p>This is an unofficial, fan-made modpack page. It is not an official Minecraft product and is not approved by or associated with Mojang Studios or Microsoft. Minecraft is a trademark of Mojang Studios. Mods listed belong to their respective authors and are credited to them. Open to players aged 13 and over. <a href="/privacy-policy">Privacy Policy</a> &#183; <a href="/terms">Terms</a> &#183; <a href="/contact">Contact / DMCA</a></p>
+  </footer>
+</div>
+
+<div id="bar"><div class="bh"><div id="barHearts"></div><b id="barName">Modpack</b></div><a class="mcb go" id="dl3" href="#" rel="nofollow sponsored">Get</a></div>
+<div id="toast"><div class="ico"><canvas id="toastIco" width="12" height="12"></canvas></div><div><b id="toastTitle">Advancement Made!</b><span id="toastTxt"></span></div></div>
+
+<script>
+(function(){
+  /* ================= EDIT THIS ================= */
+  var CONFIG = {
+    name: "VoxelVault",
+    tagline: "Level up your world. Faster game, bigger adventures, deeper machines.",
+    edition: "Java Edition",
+    // One entry per Minecraft version. Paste your CPA locker link in each "url".
+    versions: [
+      { label: "1.20.1", loader: "Forge",    size: "250 MB", url: "https://trckapp.org/cl/i/grm71d" },
+      { label: "1.21.1", loader: "NeoForge", size: "280 MB", url: "https://trckapp.org/cl/i/grm71d" }
+    ],
+    openInNewTab: false
+  };
+  // Splash texts that rotate on the logo (click it to change).
+  var SPLASHES = ["Also try Create!","Fan made!","Mind the lava!","Check the inventory!","Pickaxe not included!","Now with more mods!","Drag the block!","Sponsored step required!","Back up your worlds!","Made with pixels!"];
+  /* ============================================== */
+
+  function $(id){ return document.getElementById(id); }
+  var cur = CONFIG.versions[0];
+
+  /* ---------- Pixel sprites (drawn in code) ---------- */
+  var PAL={k:"#1A1A1A",w:"#F2F2F2",g:"#9A9A9A",d:"#5A5A5A",b:"#8B5A2B",B:"#5E3A17",y:"#FFD83B",r:"#E03A3A",R:"#8F1D1D",c:"#7BF2E6",C:"#1FA79B",D:"#0E5A54",p:"#A545E8",P:"#6B1FA8",G:"#5DBB3F"};
+  var SPR={
+    sword:["..........kk",".........kwk","........kwgk",".......kwgk.","......kwgk..","..k..kwgk...","..kkkwgk....","...kkgk.....","..kbkkk.....",".kbBk.kk....","kBbk........","kkk........."],
+    gear:["....kkkk....",".kk.kddk.kk.",".kdkkddkkdk.","..kddggddk..","kkkdggggdkkk","kddgg..ggddk","kddgg..ggddk","kkkdggggdkkk","..kddggddk..",".kdkkddkkdk.",".kk.kddk.kk.","....kkkk...."],
+    potion:["....kkkk....","....kwwk....","....kppk....","....kppk....","...kpppPk...","..kpppppPk..",".kpppwpppPk.",".kppwpppppPk",".kpppppppPPk",".kpppppppPPk","..kPPPPPPPk.","...kkkkkkk.."],
+    bolt:["......kkkk..",".....kyyyk..","....kyyyk...","...kyyyk....","..kyyyyyyk..","..kkkyyyk...","....kyyk....","...kyyk.....","..kyyk......","..kyk.......","..kk........","............"],
+    pearl:["....kkkk....","..kkCCCCkk..",".kCCCccCCCk.",".kCCccwcCCk.","kCCCcwwcCCCk","kCCCccccCCCk","kCCCCCCCCCCk","kDCCCCCCCCDk",".kDCCCCCCDk.",".kDDCCCCDDk.","..kkDDDDkk..","....kkkk...."],
+    book:[".kkkkkkkkkk.","kRRRRRRRRRRk","kRrrrrrrrrRk","kRrwwwwwwrRk","kRrwkkkkwrRk","kRrwwwwwwrRk","kRrwkkkkwrRk","kRrwwwwwwrRk","kRrrrrrrrrRk","kRRRRRRRRRRk",".kkkkkkkkkk.","............"],
+    apple:["........kk..",".......kG...","...kkkkkkk..","..krrrrrrrk.",".krrwwrrrrrk",".krrwrrrrrrk",".krrrrrrrrrk",".krrrrrrrrRk","..krrrrrrRk.","..kkrrrrRkk.","...kkkkkkk..","............"],
+    diamond:["...kkkkkk...","..kwwcccck..",".kwcccccccck",".kcccccccck.","..kcccCCcck.","...kccCCck..","....kcCCk...",".....kCk....","......k.....","............","............","............"],
+    heart:[".kkk.kkk.","krrrkrrrk","krwrrrrrk","krrrrrrrk","krrrrrrrk",".krrrrrk.","..krrrk..","...krk...","....k...."],
+    arrow:["k...........","kk..........","kwk.........","kwwk........","kwwwk.......","kwwwwk......","kwwwwwk.....","kwwwwwwk....","kwwwwkkkk...","kwkwwk......","kk.kwwk.....","k..kwwk.....","....kwwk....","....kkk....."]
+  };
+  SPR.heartE=SPR.heart.map(function(r){ return r.replace(/r/g,"d").replace(/w/g,"g"); });
+  function sprite(key){
+    var rows=SPR[key], c=document.createElement("canvas"); c.width=rows[0].length; c.height=rows.length; var x=c.getContext("2d");
+    for(var j=0;j<rows.length;j++){ for(var i=0;i<rows[j].length;i++){ var ch=rows[j].charAt(i); if(ch!=="."){ x.fillStyle=PAL[ch]; x.fillRect(i,j,1,1); } } }
+    return c;
+  }
+  function paint(canvas,key){ var s=sprite(key); canvas.width=s.width; canvas.height=s.height; canvas.getContext("2d").drawImage(s,0,0); }
+
+  /* ---------- Procedural block textures ---------- */
+  function rng(seed){ return function(){ seed=(seed*16807)%2147483647; return (seed-1)/2147483646; }; }
+  var G4=["#5DBB3F","#4FA533","#6CCB4B","#449A2C"], D4=["#8B5A2B","#7A4D24","#9A6732","#6E4421"],
+      P4=["#B8945F","#AD8A55","#C29E69","#A8834F"], S4=["#7D7D7D","#8A8A8A","#6F6F6F","#959595"];
+  function tex(kind,seed){
+    var c=document.createElement("canvas"); c.width=16; c.height=16; var x=c.getContext("2d"), r=rng(seed);
+    for(var j=0;j<16;j++){ for(var i=0;i<16;i++){
+      var col;
+      if(kind==="top"){ col=G4[(r()*4)|0]; }
+      else if(kind==="dirt"){ col=D4[(r()*4)|0]; }
+      else if(kind==="stone"){ col=S4[(r()*4)|0]; }
+      else if(kind==="planks"){ col=P4[(r()*4)|0]; if(j%4===3){ col="#6E4F2A"; } else if(i===(((j>>2)%2)?5:11)){ col="#7A5A33"; } }
+      else { col=(j<3+(r()<.45?1:0))?G4[(r()*4)|0]:D4[(r()*4)|0]; }
+      x.fillStyle=col; x.fillRect(i,j,1,1);
+    } }
+    return c;
+  }
+  var sides=[tex("side",11),tex("side",23),tex("side",37),tex("side",51)], topT=tex("top",7), botT=tex("dirt",3), dirtT=tex("dirt",5), stoneT=tex("stone",9), planksT=tex("planks",13);
+  var root=document.documentElement.style;
+  root.setProperty("--t-grass","url("+sides[1].toDataURL()+")"); root.setProperty("--t-dirt","url("+dirtT.toDataURL()+")");
+  root.setProperty("--t-planks","url("+planksT.toDataURL()+")"); root.setProperty("--t-stone","url("+stoneT.toDataURL()+")");
+  var faces=document.querySelectorAll(".face");
+  [sides[0],sides[1],sides[2],sides[3],topT,botT].forEach(function(cv,i){ faces[i].style.backgroundImage="url("+cv.toDataURL()+")"; });
+  $("logoCv").getContext("2d").drawImage(sides[0],0,0);
+
+  /* Favicon + remove any default icon */
+  var fav=$("vv-favicon"); fav.href=sides[0].toDataURL("image/png");
+
+  /* Pixel cursor */
+  (function(){
+    var a=sprite("arrow"), c=document.createElement("canvas"); c.width=24; c.height=28; var x=c.getContext("2d"); x.imageSmoothingEnabled=false; x.drawImage(a,0,0,24,28);
+    var st=document.createElement("style"); st.textContent="body.vv, body.vv *{ cursor:url("+c.toDataURL()+") 0 0, auto !important; }"; document.head.appendChild(st);
+  })();
+
+  /* Floating items + toast icon */
+  paint($("fl1"),"diamond"); paint($("fl2"),"potion"); paint($("fl3"),"sword"); paint($("toastIco"),"diamond");
+
+  /* ---------- Sound ---------- */
+  var AC=null, snd=true;
+  function ac(){ if(!AC){ var C=window.AudioContext||window.webkitAudioContext; if(C){ AC=new C(); } } return AC; }
+  function tone(f,d,type,v,slide,delay){
+    if(!snd){ return; } var a=ac(); if(!a){ return; } var t=a.currentTime+(delay||0), o=a.createOscillator(), g=a.createGain();
+    o.type=type||"square"; o.frequency.setValueAtTime(f,t); if(slide){ o.frequency.exponentialRampToValueAtTime(slide,t+d); }
+    g.gain.setValueAtTime(v||.05,t); g.gain.exponentialRampToValueAtTime(.0001,t+d); o.connect(g); g.connect(a.destination); o.start(t); o.stop(t+d);
+  }
+  function noise(d,v){
+    if(!snd){ return; } var a=ac(); if(!a){ return; } var n=a.sampleRate*d, b=a.createBuffer(1,n,a.sampleRate), data=b.getChannelData(0);
+    for(var i=0;i<n;i++){ data[i]=(Math.random()*2-1)*(1-i/n); }
+    var s=a.createBufferSource(), g=a.createGain(); g.gain.value=v||.1; s.buffer=b; s.connect(g); g.connect(a.destination); s.start();
+  }
+  function sClick(){ tone(260,.06,"square",.05,170); }
+  function sPop(){ tone(520,.09,"triangle",.07,900); }
+  function sBreak(){ noise(.25,.14); tone(120,.2,"square",.05,60); }
+  function sHurt(){ noise(.12,.1); tone(200,.18,"sawtooth",.05,90); }
+  function sLevel(){ tone(523,.1,"square",.04); tone(659,.1,"square",.04,0,.09); tone(784,.16,"square",.04,0,.18); }
+  document.addEventListener("click",function(e){
+    var t=e.target.closest?e.target.closest(".mcb, .slot:not(.empty), summary"):null; if(t){ sClick(); }
+  });
+  $("snd").onclick=function(){ snd=!snd; this.textContent="Sound: "+(snd?"On":"Off"); };
+
+  /* ---------- Toast (advancements) ---------- */
+  var tt;
+  function toast(text,title,challenge){
+    var el=$("toast"); $("toastTxt").textContent=text; $("toastTitle").textContent=title||"Advancement Made!";
+    el.classList.toggle("ch",!!challenge); el.classList.add("show"); clearTimeout(tt); tt=setTimeout(function(){ el.classList.remove("show"); },2000);
+  }
+
+  /* ---------- Texts ---------- */
+  document.title=CONFIG.name+" Modpack | "+CONFIG.edition+" Mod Pack Download";
+  $("nameTxt").textContent=CONFIG.name; $("barName").textContent=CONFIG.name; $("logoTitle").textContent=CONFIG.name;
+  $("edition").textContent=CONFIG.edition.toUpperCase()+" MODPACK"; $("tagline").textContent=CONFIG.tagline;
+  $("faqEd").textContent=CONFIG.edition+" only. It will not work on Bedrock, console or mobile.";
+  var sp=0; function splash(){ sp=(sp+1+Math.floor(Math.random()*(SPLASHES.length-1)))%SPLASHES.length; $("splash").textContent=SPLASHES[sp]; }
+  sp=Math.floor(Math.random()*SPLASHES.length); $("splash").textContent=SPLASHES[sp]; $("splash").onclick=function(){ splash(); sPop(); };
+
+  /* ---------- F3 debug panel ---------- */
+  var timeTxt="Day";
+  function f3(y){
+    $("f3l").innerHTML="<span><u>"+CONFIG.name+" Modpack</u></span><span>Minecraft <em>"+cur.label+"</em> ("+cur.loader+")</span><span>Download size: <em>"+cur.size+"</em></span>";
+    $("f3r").innerHTML="<span>"+CONFIG.edition+"</span><span>XYZ: <em>128.5 / "+y+".0 / -64.5</em></span><span>Biome: minecraft:plains</span><span>Time: <em>"+timeTxt+"</em></span>";
+  }
+
+  /* ---------- Stars + day/night ---------- */
+  var st=$("stars"); for(var s=0;s<70;s++){ var d=document.createElement("i"); d.style.left=(Math.random()*100)+"%"; d.style.top=(Math.random()*70)+"%"; d.style.animationDelay=(Math.random()*3)+"s"; st.appendChild(d); }
+  $("tgl").onclick=function(){
+    var n=document.body.getAttribute("data-theme")==="day";
+    document.body.setAttribute("data-theme",n?"night":"day"); this.textContent=n?"Day":"Night"; timeTxt=n?"Night":"Day";
+    document.querySelector("meta[name='theme-color']").setAttribute("content",n?"#1A1250":"#7EC8F2");
+    toast(n?"Night falls. Watch out for mobs.":"Good morning!"); onScroll();
+  };
+
+  /* ---------- Versions + links ---------- */
+  function link(){ var u=cur.url; return u+(u.indexOf("?")>-1?"&":"?")+"sub1="+encodeURIComponent(cur.label); }
+  function applyVersion(){
+    ["dl1","dl2","dl3"].forEach(function(id){ var a=$(id); a.href=link(); a.textContent=(id==="dl3"?"Get ":"Download for ")+cur.label; });
+    $("s1").textContent="Install "+cur.loader+" for Minecraft "+cur.label+", then run the game once.";
+    $("ctaSub").textContent="Version "+cur.label+" - "+cur.loader+" - "+cur.size;
+    Array.prototype.forEach.call($("chips").children,function(c){ var on=c.getAttribute("data-v")===cur.label; c.classList.toggle("on",on); c.setAttribute("aria-checked",on); });
+    f3(64);
+  }
+  CONFIG.versions.forEach(function(v){
+    var b=document.createElement("button"); b.type="button"; b.className="mcb chip"; b.setAttribute("role","radio"); b.setAttribute("data-v",v.label);
+    b.textContent=v.label+" "+v.loader; b.onclick=function(){ cur=v; applyVersion(); toast("Version "+v.label+" selected"); };
+    $("chips").appendChild(b);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".mcb[rel]"),function(a){
+    a.addEventListener("click",function(e){ if(CONFIG.openInNewTab){ e.preventDefault(); window.open(a.href,"_blank","noopener"); } });
+  });
+  applyVersion();
+
+  /* ---------- Hearts ---------- */
+  function hearts(host,n,size){
+    for(var i=0;i<n;i++){ (function(){
+      var c=document.createElement("canvas"); paint(c,"heart"); var full=true;
+      if(host.id==="hearts"){ c.onclick=function(){ full=!full; paint(c,full?"heart":"heartE"); if(!full){ sHurt(); } else { sPop(); } }; }
+      host.appendChild(c);
+    })(); }
+  }
+  hearts($("hearts"),10); hearts($("barHearts"),10);
+
+  /* ---------- Cube: spin, drag, break ---------- */
+  var rx=-24, ry=30, vy=0.45, drag=false, lx=0, ly=0, moved=0, cube=$("cube"), sc=$("scene"), broken=false;
+  function frame(){ if(!drag){ ry+=vy; vy+=(0.45-vy)*0.02; rx+=(-24-rx)*0.01; } cube.style.transform="rotateX("+rx+"deg) rotateY("+ry+"deg)"; requestAnimationFrame(frame); }
+  sc.addEventListener("pointerdown",function(e){ drag=true; moved=0; lx=e.clientX; ly=e.clientY; sc.setPointerCapture(e.pointerId); });
+  sc.addEventListener("pointermove",function(e){ if(!drag){ return; } var dx=e.clientX-lx, dy=e.clientY-ly; moved+=Math.abs(dx)+Math.abs(dy); ry+=dx*0.7; rx-=dy*0.5; vy=dx*0.4; lx=e.clientX; ly=e.clientY; });
+  sc.addEventListener("pointerup",function(){ drag=false; if(moved<6){ breakBlock(); } });
+  sc.addEventListener("pointercancel",function(){ drag=false; });
+  frame();
+
+  var parts=[], loop=false, COLS=["#5DBB3F","#4FA533","#8B5A2B","#7A4D24","#6CCB4B"];
+  function breakBlock(){
+    if(broken){ return; } broken=true;
+    var r=cube.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
+    for(var i=0;i<28;i++){
+      var p=document.createElement("i"); p.className="pt"; p.style.background=COLS[(Math.random()*COLS.length)|0]; document.body.appendChild(p);
+      parts.push({el:p,x:cx+(Math.random()-.5)*70,y:cy+(Math.random()-.5)*70,vx:(Math.random()-.5)*9,vy:-Math.random()*8-2,life:50+Math.random()*30,s:.6+Math.random()*.9});
+    }
+    if(!loop){ loop=true; requestAnimationFrame(tickP); }
+    cube.style.opacity=0; sBreak(); toast("Block broken. It respawns!");
+    setTimeout(function(){ cube.style.opacity=1; broken=false; sPop(); },1100);
+  }
+  function tickP(){
+    parts=parts.filter(function(p){ if(p.life<=0){ p.el.remove(); return false; } return true; });
+    parts.forEach(function(p){ p.vy+=.45; p.x+=p.vx; p.y+=p.vy; p.life--; p.el.style.transform="translate("+p.x+"px,"+p.y+"px) scale("+p.s+")"; });
+    if(parts.length){ requestAnimationFrame(tickP); } else { loop=false; }
+  }
+
+  /* ---------- Scroll: XP bar, level, coordinates, sticky bar ---------- */
+  var lastLvl=0;
+  function onScroll(){
+    var h=document.documentElement, top=h.scrollTop||document.body.scrollTop, max=h.scrollHeight-h.clientHeight, p=max>0?top/max:0;
+    $("xpfill").style.width=(p*100)+"%"; var lv=Math.floor(p*30); $("lvl").textContent=lv;
+    if(lv>lastLvl && lv%10===0){ sLevel(); } lastLvl=lv;
+    var y=Math.max(-60,Math.round(64-top/12)); f3(y);
+    $("bar").classList.toggle("show",$("dl1").getBoundingClientRect().bottom<0);
+  }
+  window.addEventListener("scroll",onScroll,{passive:true}); onScroll();
+  var rv=document.querySelectorAll(".reveal"), done=false;
+  if("IntersectionObserver" in window){
+    var io=new IntersectionObserver(function(es){ es.forEach(function(e){
+      if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); if(e.target.id==="cta" && !done){ done=true; sLevel(); toast("You made it to the download!","Challenge Complete!",true); } }
+    }); },{threshold:.12});
+    Array.prototype.forEach.call(rv,function(el){ io.observe(el); });
+  } else { Array.prototype.forEach.call(rv,function(el){ el.classList.add("in"); }); }
+})();
+</script>
+</body>
+</html>
